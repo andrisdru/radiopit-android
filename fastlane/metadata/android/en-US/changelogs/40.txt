@@ -1,0 +1,5 @@
+• Search: pick a country from a list, filter by quality, and see results as you type.
+• Tap ⓘ on a result for its website, location and tags. Stations you already have are marked.
+• Smoother visualizer with falling peak markers in Bars and Mirror.
+• Fixed: after signing in with your key on a new install, your stations could stay missing until you restarted the app.
+• USB direct: fewer dropouts when you open another app (pausing now lags slightly), and the visualizer keeps time.

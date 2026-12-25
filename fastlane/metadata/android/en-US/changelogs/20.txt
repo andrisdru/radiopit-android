@@ -1,0 +1,5 @@
+• Tap the station in the player bar to open Now Playing — album art filling the screen, the artist and title, and controls big enough to use at a glance.
+• Previous and next move between your stations, in the order you have them.
+• Turn the phone sideways, or use it on a tablet or a car screen, and the art sits beside the track details.
+• The screen stays awake while Now Playing is open.
+• Album art is sharper on large displays.

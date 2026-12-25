@@ -1,0 +1,5 @@
+• Station info — website, location, language and tags: tap ⋮ on a saved station, or ⓘ on a search result.
+• Search: pick a country from a list, filter by quality, see results as you type. Stations you have are marked.
+• Smoother visualizer, with falling peaks in Bars and Mirror.
+• USB direct: fewer dropouts when you open another app (pausing lags slightly), and the visualizer keeps time.
+• Fixed: after signing in with your key on a new install, stations could stay missing until a restart.

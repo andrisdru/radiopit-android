@@ -1,0 +1,5 @@
+• The visualizer moves more smoothly, and Bars and Mirror now show falling peak markers.
+• The playlist ⋮ menu now appears only on the selected playlist, so short names are easier to tap.
+• USB direct: fewer dropouts when you open another app. Pausing and changing station now lag slightly.
+• Fixed: after signing in with your key on a new install, your stations could stay missing until you restarted the app.
+• Fixed: with USB direct, the visualizer ran ahead of the music. It now keeps time.

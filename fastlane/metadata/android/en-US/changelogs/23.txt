@@ -1,0 +1,3 @@
+• Browse now has a filter box: type part of a name to find any genre, country or language, not just the 100 most popular.
+• Inside a genre, country or language, type a station's name to find it straight away — no more pressing Load more over and over.
+• Fixed: opening a genre such as pop also listed stations from other genres containing the word, like k-pop, so the list didn't match its count.

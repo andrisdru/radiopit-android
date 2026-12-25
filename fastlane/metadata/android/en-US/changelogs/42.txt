@@ -1,0 +1,2 @@
+• New Ask AI in Add Station: describe what you want to hear, like "calm jazz for a rainy evening", and get stations with a short reason each. Your sentence is sent to an AI service, and suggestions can be wrong.
+• Search: clear any field with its ✕, or reset the whole search with one tap.

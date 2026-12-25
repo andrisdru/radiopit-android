@@ -1,0 +1,4 @@
+• New: USB direct output (experimental) plays bit-perfect to a USB DAC, skipping the equalizer. Plug it in mid-station and it switches.
+• Hear a station before you add it: search and browse results have a play button. Your current station only pauses.
+• Streams show their codec and bitrate ("MP3 · 128 kbps", "FLAC · lossless"), and Browse → Tags has a "lossless" category.
+• Fixed: the player bar could end up behind the navigation bar after leaving the visualizer.

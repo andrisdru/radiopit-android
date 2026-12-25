@@ -1,0 +1,4 @@
+• Hear a station before you add it: search and browse results now have a play button. Your current station is only paused while you listen.
+• New setting: USB direct output (experimental) plays bit-perfect to a USB DAC, bypassing Android's audio and the equalizer. The player bar shows when it's on.
+• Fixed: with "Proxy streams" on, stations that need it now also play when you cast to a TV.
+• Fixed: the player bar could end up behind the navigation bar after leaving the visualizer.

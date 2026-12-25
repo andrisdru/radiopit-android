@@ -1,0 +1,5 @@
+• New: pick "Playing on…" to steer the web player from your phone, or your phone from the web player.
+• New look: indigo and cyan, rounded station cards and a floating player bar.
+• USB direct: your volume keys now control the DAC, and it is no longer forced to full volume.
+• Fixed: after bad coverage the player could stay silent until you pressed play. It now reconnects by itself and has a "Retry now" button.
+• A dead station says "Stream unavailable" instead of reconnecting forever.

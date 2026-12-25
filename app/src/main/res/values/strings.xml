@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RadioPit</string>
+    <string name="server_url" translatable="false">https://api.radiopit.fm</string>
+    <string name="web_url" translatable="false">https://radiopit.fm</string>
+</resources>

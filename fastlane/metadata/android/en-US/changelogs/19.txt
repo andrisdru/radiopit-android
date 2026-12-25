@@ -1,0 +1,6 @@
+• Station search and Browse now run on RadioPit's own catalogue — faster results, and logos load from our server, so far fewer broken images.
+• RadioPit has moved to radiopit.fm. Your account, stations and playlists carry over automatically — nothing to do.
+• radiopit.fm links now open straight in the app.
+• About a quarter of the previous download size, and quicker to start.
+• The app version is now shown on the About screen.
+• Contact is now contact@radiopit.fm.

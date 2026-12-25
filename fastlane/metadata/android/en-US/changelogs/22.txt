@@ -1,0 +1,4 @@
+• Song History: a running list of what's played on your account — title, station, cover art and when — kept in sync with the web player.
+• Filter Song History by device, share a song, or look it up on YouTube, right from the list.
+• Song History is on by default — turn it off anytime in Settings if you'd rather nothing be kept.
+• Web Player, in the menu and on the About screen, now opens already signed in to your account.

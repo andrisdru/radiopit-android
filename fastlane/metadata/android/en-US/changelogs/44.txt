@@ -1,0 +1,5 @@
+• New Ask AI in Add Station: describe what you want to hear, like "calm jazz for a rainy evening", and get stations with a short reason each.
+• New accounts: tap the genres you like, or describe them, and start with playlists of matching stations.
+• Words you type for either are sent to an AI service, and suggestions can be wrong.
+• The search above your station list is now called Filter, with a funnel icon.
+• Search: clear any field with its ✕, or reset everything with one tap.

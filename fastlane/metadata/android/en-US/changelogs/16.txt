@@ -1,0 +1,3 @@
+• Sort Browse lists A–Z — genres, countries and languages, with letter headings that stay in view. Your choice is remembered.
+• Fixed: reordering stations with a filter active could shuffle the ones you couldn't see.
+• Station order now syncs live from the web.

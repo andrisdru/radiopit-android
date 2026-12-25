@@ -1,0 +1,4 @@
+• New: play on one device and control it from another. Pick "Playing on…" to steer the web player from your phone, or your phone from the web player.
+• New look: indigo and cyan, rounded station cards and a floating player bar.
+• Fixed: after a stretch of bad coverage the player could stay silent until you pressed play. It now reconnects by itself, says "Reconnecting…" and has a "Retry now" button.
+• A dead station now says "Stream unavailable" instead of reconnecting forever.

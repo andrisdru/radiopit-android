@@ -1,0 +1,5 @@
+• Now Playing: tap the station in the player bar for full-screen album art, the artist and title, and big controls.
+• Song History: see what's played on your account, synced with the web player — even while you cast. Turn it off in Settings.
+• Browse has a filter box for genres, countries and languages, and you can search for a station inside each one.
+• Popular stations are now ranked by listener votes.
+• New here? Tap Start listening — no sign-up needed.
