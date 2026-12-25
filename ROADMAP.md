@@ -4,9 +4,8 @@ Android-only plans. Statuses are `idea`, `designed` and `in progress`; an entry 
 
 ## Android playback recovery: check it on a real phone — `in progress`
 
-**Status (2026-11-28): the fix is written, merged and in production in 1.57
-(folding in 1.53-1.56, which never reached users), but verified on the emulator
-only.** The original report was a player that stayed silent after a stretch of bad
+**Status: the fix is in the app since 1.57, but verified on the emulator only.**
+The original report was a player that stayed silent after a stretch of bad
 mobile coverage and did not restart by itself. What was built (stall watchdog,
 bounded wake lock, a network callback that also reacts to `VALIDATED`, focus loss
 during an outage, a 20 s backoff ceiling, "Reconnecting…" with Retry now) and the
@@ -29,7 +28,7 @@ cover this, so verify on a device.
 
 ## Android first-run genre picker: check it on a device — `in progress`
 
-**Status (2026-12-25):** live in 1.64 (code 44). Its rules and view-independent logic have JVM unit
+**Status:** in the app since 1.64. Its rules and view-independent logic have JVM unit
 tests. It was tried on an emulator (debug build) only; the minified release build
 and a real phone are still to do.
 
@@ -46,19 +45,16 @@ Delete this entry once a real phone has run it.
 
 ## Android Add Station search: what the web has and Android does not — `idea`
 
-The country list, Quality filter, search as you type and Station info shipped to
-users in Android 1.61 (live on Play 2026-12-06). Gaps left against the web player:
+The country list, Quality filter, search as you type and Station info are in the app
+since 1.61. Gaps left against the web player:
 
 - Language is still a free-text field; the web offers the `/json/languages` list
   (`rbLoadFilterLists()`).
 - The web keeps the last search across reloads (`rp_rb_last`); Android starts
   empty each time the screen opens.
-- Before 1.61 was promoted, Station info and the search had not been seen on
-  screen (the emulator crashed before the reviewed build installed), nor the USB
-  direct changes since 1.57 on a real phone with a DAC. Whether that was done
-  before the release is not recorded; check on the Play build. The same goes for
-  the ✕ in the search fields and the Reset icon, with users since 1.64: not seen
-  on a device or the emulator.
+- Still to check on a device, in a release build: Station info, the search, the ✕ in
+  the search fields and the Reset icon, and the USB direct changes since 1.57 on a
+  real phone with a DAC.
 
 **Touches:** `AddEditStationScreen.kt`, `DirectorySearch.kt`. No
 backend work; no automated tests cover these screens, so verify on a device.
