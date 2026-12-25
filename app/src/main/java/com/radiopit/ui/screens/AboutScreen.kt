@@ -96,7 +96,8 @@ fun AboutScreen(viewModel: RadioViewModel, onBack: () -> Unit) {
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    FilledTonalButton(onClick = { uriHandler.openUri("$WEB_PLAYER_URL/#login=$apiKey") }) {
+                    // No browser installed, or one that refuses the link: do nothing, do not crash.
+                    FilledTonalButton(onClick = { runCatching { uriHandler.openUri("$WEB_PLAYER_URL/#login=$apiKey") } }) {
                         Icon(Icons.Default.OpenInBrowser, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Open")
@@ -140,7 +141,7 @@ fun AboutScreen(viewModel: RadioViewModel, onBack: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            // No browser installed, or one that refuses the link: do nothing, do not crash.
+            // Guarded like "Open" above.
             TextButton(onClick = { runCatching { uriHandler.openUri(SOURCE_CODE_URL) } }) {
                 Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))

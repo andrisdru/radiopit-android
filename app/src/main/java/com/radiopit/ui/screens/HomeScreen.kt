@@ -266,7 +266,8 @@ fun HomeScreen(
                                 leadingIcon = { Icon(Icons.Default.OpenInBrowser, null) },
                                 onClick = {
                                     showMenu = false
-                                    uriHandler.openUri("${viewModel.webBaseUrl}/#login=$apiKey")
+                                    // No browser installed, or one that refuses the link: do nothing, do not crash.
+                                    runCatching { uriHandler.openUri("${viewModel.webBaseUrl}/#login=$apiKey") }
                                 }
                             )
                             DropdownMenuItem(

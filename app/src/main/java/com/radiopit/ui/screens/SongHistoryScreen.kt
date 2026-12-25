@@ -108,9 +108,12 @@ fun SongHistoryScreen(viewModel: RadioViewModel, onBack: () -> Unit) {
                             },
                             onSearch = {
                                 val q = Uri.encode(entry.title)
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=$q"))
-                                )
+                                // No browser or YouTube app installed: do nothing, do not crash.
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=$q"))
+                                    )
+                                }
                             }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
