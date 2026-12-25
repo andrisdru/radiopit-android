@@ -180,6 +180,7 @@ old hosts and endpoints are never retired:
   `de1.api.radio-browser.info`.
 - The iTunes Search API (`https://itunes.apple.com/`, `ITunesApiClient`) is a third-party host compiled in the same way.
 - The manifest's App Links filter lists **both** `radiopit.fm` and `radiopit.drulle.lv` (`/share/`), on purpose: share links issued before the migration are still in circulation, and `autoVerify` fails for the whole filter if either host stops serving `/.well-known/assetlinks.json`. Do not "clean up" the old one.
+- The About screen links to this repo's GitHub address (`SOURCE_CODE_URL` in `AboutScreen.kt`). Renaming, moving or hiding the repo leaves shipped builds depending on GitHub's redirect, or with a dead link.
 
 Before shipping a new host, endpoint or wire field, assume the old one must keep
 working indefinitely. The Station and Playlist JSON is read by several clients
