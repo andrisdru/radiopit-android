@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -36,6 +37,7 @@ private val faqs = listOf(
 )
 
 private const val WEB_PLAYER_URL = "https://radiopit.fm"
+private const val SOURCE_CODE_URL = "https://github.com/andrisdru/radiopit-android"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -137,7 +139,14 @@ fun AboutScreen(viewModel: RadioViewModel, onBack: () -> Unit) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            // No browser installed, or one that refuses the link: do nothing, do not crash.
+            TextButton(onClick = { runCatching { uriHandler.openUri(SOURCE_CODE_URL) } }) {
+                Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Open source (GPL-3.0) · Code on GitHub")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                 style = MaterialTheme.typography.labelSmall,
