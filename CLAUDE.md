@@ -191,3 +191,4 @@ working indefinitely. The Station and Playlist JSON is read by several clients
 - camelCase for properties, PascalCase for classes
 - Use `@SerializedName` annotations on all data class fields for JSON mapping (Gson)
 - Prefer `StateFlow` over `LiveData` for ViewModel state
+- Wrap every link that leaves the app (`uriHandler.openUri(…)`, `startActivity` with `ACTION_VIEW`) in `runCatching`: both throw when no app can open the link, which closes the app on a device with no browser. The share buttons go through `Intent.createChooser` and are not wrapped.

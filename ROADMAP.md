@@ -4,7 +4,7 @@ Android-only plans. Statuses are `idea`, `designed` and `in progress`; an entry 
 
 ## Android playback recovery: check it on a real phone — `in progress`
 
-**Status: the fix is in the app since 1.57, but verified on the emulator only.**
+**Status: the fix is in the app since 1.53, but verified on the emulator only.**
 The original report was a player that stayed silent after a stretch of bad
 mobile coverage and did not restart by itself. What was built (stall watchdog,
 bounded wake lock, a network callback that also reacts to `VALIDATED`, focus loss
@@ -45,8 +45,8 @@ Delete this entry once a real phone has run it.
 
 ## Android Add Station search: what the web has and Android does not — `idea`
 
-The country list, Quality filter, search as you type and Station info are in the app
-since 1.61. Gaps left against the web player:
+The country list, Quality filter and search as you type are in the app since 1.60,
+Station info on a library tile since 1.61. Gaps left against the web player:
 
 - Language is still a free-text field; the web offers the `/json/languages` list
   (`rbLoadFilterLists()`).
