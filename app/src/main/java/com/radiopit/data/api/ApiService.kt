@@ -81,4 +81,13 @@ interface ApiService {
 
     @PUT("api/user/settings")
     suspend fun updateUserSettings(@Body body: UpdateSaveHistoryRequest): Response<UserSettingsResponse>
+
+    @GET("api/feedback/prompt")
+    suspend fun getFeedbackPrompt(@Query("app") app: String): Response<FeedbackPrompt>
+
+    @POST("api/feedback/prompt")
+    suspend fun answerFeedbackPrompt(@Body body: FeedbackAnswerRequest): Response<Unit>
+
+    @POST("api/feedback")
+    suspend fun sendFeedback(@Body body: SendFeedbackRequest): Response<Unit>
 }

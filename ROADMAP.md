@@ -43,6 +43,24 @@ Delete this entry once a real phone has run it.
 
 **Touches:** `TasteScreen.kt`, `data/taste/`, `RadioViewModel.kt`.
 
+## Android feedback card and "Send feedback": check them on a device — `in progress`
+
+**Status:** in the app since 1.65. When the card may ask has JVM unit tests. Tried on an
+emulator: with a debug build against the real server (the card appeared after 3 minutes
+of radio and a message arrived), and with a minified build against a test server (the
+card, turning the phone, "Don't ask again", sending). A real phone is still to do.
+
+Still to do, on the build from Play:
+- "Send feedback" from the menu: a message goes through, and what was typed survives
+  turning the phone.
+- "Rate on Google Play" opens the listing.
+- The card, on an account the server chooses to ask: it sits above the player bar, and
+  the + button is clear of the system's navigation bar once it is gone.
+
+Delete this entry once a real phone has run it.
+
+**Touches:** `Feedback.kt`, `data/feedback/`, `HomeScreen.kt`, `NavGraph.kt`.
+
 ## Android Add Station search: what the web has and Android does not — `idea`
 
 The country list, Quality filter and search as you type are in the app since 1.60,

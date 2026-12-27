@@ -10,7 +10,7 @@ The Android client of [RadioPit](https://radiopit.fm). The backend and the web p
 ./gradlew assembleDebug    # debug APK
 ./gradlew assembleRelease  # release APK
 ./gradlew bundleRelease    # release AAB (what Play takes)
-./gradlew testDebugUnitTest  # unit tests (first-run genre picker only)
+./gradlew testDebugUnitTest  # unit tests (genre picker and feedback card only)
 ```
 Requires JDK 17+, plus the NDK and CMake 3.22.1 for the native USB driver. `compileSdk`/`targetSdk` 36, min API 26 (Android 8.0+). Both release tasks sign with `keystore.properties` if present, else with the debug key.
 
@@ -42,7 +42,7 @@ Smaller pieces, each self-explanatory from its header comment:
 - `data/util/` — `PlaylistResolver` (M3U/PLS to stream URL), `StreamInfo` (codec/bitrate of the source, plus `Station.streamInfoLabel()` for the tile line and `RadioBrowserStation.isLossless()`, the rule the web and backend also carry; `RadioViewModel.reportMeasuredStreamInfo()` sends what the player reported (ExoPlayer format, `icy-br`) to `PUT api/stations/{id}/stream-info` and `addStation` seeds it from the directory result), `StreamProxy` (optionally routes streams through the web server's proxy endpoints), `DirectorySearch` (the Add Station search's filters and the homepage check, below)
 - `data/api/` besides the main API: `ITunesApiClient` (artwork lookup), `RadioBrowserApiClient` (our `/json` directory mirror) and `AiSearchClient` (Ask AI, below), plus `UserAgent` (stamps every client with the app version)
 
-**The only automated tests are the genre picker's** (`app/src/test`, plain JVM: `./gradlew testDebugUnitTest`); there is no `src/androidTest`. Verify everything else by building and running.
+**The only automated tests are the genre picker's and the feedback card's** (`app/src/test`, plain JVM: `./gradlew testDebugUnitTest`); there is no `src/androidTest`. Verify everything else by building and running.
 
 ## First-run genre picker (`data/taste/`, `ui/screens/TasteScreen.kt`)
 
@@ -58,6 +58,20 @@ Smaller pieces, each self-explanatory from its header comment:
 - **Chips alone use the directory only**; a sentence the user edited goes to Ask AI with `web: false, max: 16` and becomes "My Picks". With Ask AI off or unreachable the text field is read-only and chips still work.
 - **`autoAdded: true`** goes out on the picker's creates and on no other request: the server's guest cleanup reads it as "not added by hand".
 - `TasteRules.kt` and `TasteBuilder.kt` import no Android classes, which is what lets them be tested; `RadioViewModel` supplies `TasteBackend`. The regexes run on ICU on a device and on the JVM in tests.
+
+## Feedback card and the menu's last items (`data/feedback/`, `ui/screens/Feedback.kt`)
+
+A small card above the player bar, "what's missing, or what annoys you?", for people who have used RadioPit for a while. The server decides who is asked, how often and in what words, the same for the web player and RadioPit Desktop; a server that does not know the request means no card. Since 1.65. Tried on an emulator, with a debug build and with a minified one (not verified on a real phone). The app decides the moment:
+
+- **After 3 minutes of radio with the app on screen** (`NavGraph` counts, only while `RESUMED`), on the home screen, with nothing else open (its dialogs by name, everything else by the window having lost focus). Never in the background, on a TV, in a car or on a very short screen (`rememberCanAskForFeedback`); a card already up is hidden while the phone is on its side. The server is asked once per app start.
+- **`shown` is saved before the card appears**; if that fails the card stays away, or the next start would ask again. "Not now" sends nothing, "Don't ask again" sends `never`.
+- **"Send feedback" in the menu opens the same form** at any time. What was typed survives closing the dialog and turning the phone; the form cannot be closed while it sends, so a failure is seen.
+- **`bottomBar` on the home screen emits nothing when there is neither card nor player.** An empty `Column` counts as a bar of height 0, and `Scaffold` then puts the + button under the system's navigation bar.
+- **The card ignores taps for its first 600 ms**: it appears where the + button was, and one of its buttons is "Don't ask again".
+- **"Rate on Google Play" is a plain link to the listing, apart from the feedback on purpose.** Google allows no question of ours before or around its in-app review card, and none that steers only happy people to the store, so do not join the two.
+- **Copied from the server by hand:** the lengths of the two fields (`MAX_TEXT` 2000 and `MAX_EMAIL` 254 in `Feedback.kt`, the same names in `backend/src/lib/feedback.js`); no test compares them. The server's `error` text for a 400 or 429 is shown to the person as it is.
+- **RadioPit's privacy page lists what a message carries**: the text, the optional email address, the app and its version. A change to `SendFeedbackRequest` changes that page too.
+- `FeedbackPrompter.kt` imports no Android classes, which is what lets it be tested; `RadioViewModel` supplies `FeedbackBackend`.
 
 ## Add Station search (`ui/screens/AddEditStationScreen.kt`, `data/util/DirectorySearch.kt`)
 
@@ -162,7 +176,7 @@ The phone can steer a player somewhere else — a headless player on a PC or Pi,
 
 `release` has `minifyEnabled` and `shrinkResources`; `debug` has neither. So an R8 breakage only appears in what Play delivers, never on the emulator or in `installDebug` — and anything parsed inside `runCatching` fails *silently* there. This already happened once: 1.53's remote-control device list is read with `object : TypeToken<List<RemoteDevice>>() {}`, R8's full mode strips the type argument of such an anonymous subclass, the parse failed, the list stayed empty and the speaker button never appeared on a real phone, while the same code showed it on the emulator. The two rules in `proguard-rules.pro` that keep `TypeToken` and its subclasses fix that for every such parse (`RemoteController`, the reorder events and the cached station/playlist lists in `RadioViewModel`). Add a rule there whenever a new reflection-driven parse appears (a new `TypeToken`, a new model outside `data/model/`).
 
-**To see what the release build does without a release signature,** temporarily add `minifyEnabled true` and the `proguardFiles` line to the `debug` build type and install over the existing debug app (same key, so its data and login survive). Install with `ANDROID_SERIAL=emulator-5554 ./gradlew :app:installDebug`: `installDebug` goes to *every* connected device, and a phone running the Play build refuses it (signing mismatch) rather than being overwritten, but target one device anyway. Remove the switch before committing.
+**To see what the release build does without a release signature,** temporarily add `minifyEnabled true`, `debuggable false` and the `proguardFiles` line to the `debug` build type (R8 renames nothing in a debuggable build, so without the second one the test proves little) and install over the existing debug app (same key, so its data and login survive). Install with `ANDROID_SERIAL=emulator-5554 ./gradlew :app:installDebug`: `installDebug` goes to *every* connected device, and a phone running the Play build refuses it (signing mismatch) rather than being overwritten, but target one device anyway. Remove the switch before committing.
 
 A release also needs a look on a real phone with the Play internal build before it is promoted: the emulator cannot show R8 problems, USB direct audio, Doze or a real call.
 
@@ -181,6 +195,7 @@ old hosts and endpoints are never retired:
 - The iTunes Search API (`https://itunes.apple.com/`, `ITunesApiClient`) is a third-party host compiled in the same way.
 - The manifest's App Links filter lists **both** `radiopit.fm` and `radiopit.drulle.lv` (`/share/`), on purpose: share links issued before the migration are still in circulation, and `autoVerify` fails for the whole filter if either host stops serving `/.well-known/assetlinks.json`. Do not "clean up" the old one.
 - The About screen links to this repo's GitHub address (`SOURCE_CODE_URL` in `AboutScreen.kt`). Renaming, moving or hiding the repo leaves shipped builds depending on GitHub's redirect, or with a dead link.
+- The menu's "Rate on Google Play" holds the listing's address (`PLAY_LISTING_URL` in `Feedback.kt`), and the feedback card calls `api/feedback` and `api/feedback/prompt`.
 
 Before shipping a new host, endpoint or wire field, assume the old one must keep
 working indefinitely. The Station and Playlist JSON is read by several clients

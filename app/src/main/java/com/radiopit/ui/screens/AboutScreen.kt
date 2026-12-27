@@ -33,7 +33,7 @@ private val faqs = listOf(
     "Is there a web version?" to
         "Yes! Visit https://radiopit.fm in your browser and connect with the same key. All your stations and playlists are instantly available on desktop too.",
     "Is my data private?" to
-        "Your station list is stored on the RadioPit server and is only accessible with your key. No profile is required: RadioPit doesn't ask for your name, email, phone number or password, and doesn't use your data for advertising or profiling. The privacy policy describes the standard server logs we keep.",
+        "Your station list is stored on the RadioPit server and is only accessible with your key. No profile is required: you can use RadioPit without giving your name, email, phone number or password, and it doesn't use your data for advertising or profiling. The privacy policy describes the standard server logs we keep.",
 )
 
 private const val WEB_PLAYER_URL = "https://radiopit.fm"

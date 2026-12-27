@@ -1,10 +1,12 @@
 package com.radiopit.data.repository
 
+import com.radiopit.BuildConfig
 import com.radiopit.data.api.ApiClient
 import com.radiopit.data.api.ITunesApiClient
 import com.radiopit.data.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 class RadioRepository {
 
@@ -201,5 +203,39 @@ class RadioRepository {
             if (response.isSuccessful) response.body()!!
             else error("Server error: ${response.code()}")
         }
+    }
+
+    suspend fun getFeedbackPrompt(): Result<FeedbackPrompt> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response = service().getFeedbackPrompt(APP)
+            response.body().takeIf { response.isSuccessful } ?: error("Server error: ${response.code()}")
+        }
+    }
+
+    suspend fun answerFeedbackPrompt(answer: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response = service().answerFeedbackPrompt(FeedbackAnswerRequest(answer))
+            if (!response.isSuccessful) error("Server error: ${response.code()}")
+        }
+    }
+
+    /** A failure's message is what to tell the person who wrote it. */
+    suspend fun sendFeedback(text: String, email: String, via: String): Result<Unit> = withContext(Dispatchers.IO) {
+        val problem = runCatching {
+            val response = service().sendFeedback(SendFeedbackRequest(text, email, APP, BuildConfig.VERSION_NAME, via))
+            when (response.code()) {
+                in 200..299 -> null
+                // The server's own words for what can be put right: a wrong address, too many today.
+                400, 429 -> JSONObject(response.errorBody()!!.string()).getString("error")
+                else -> SEND_FAILED
+            }
+        }.getOrDefault(SEND_FAILED)
+        if (problem == null) Result.success(Unit) else Result.failure(IllegalStateException(problem))
+    }
+
+    private companion object {
+        /** This app's name in the feedback calls. */
+        const val APP = "android"
+        const val SEND_FAILED = "That did not go through. Please try again, or write to contact@radiopit.fm."
     }
 }

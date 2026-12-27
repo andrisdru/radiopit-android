@@ -94,3 +94,5 @@ Libraries it uses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
   [`CastOptionsProvider.kt`](app/src/main/java/com/radiopit/cast/CastOptionsProvider.kt)
 - point the source code link on the About screen at your own repository (`SOURCE_CODE_URL` in
   [`AboutScreen.kt`](app/src/main/java/com/radiopit/ui/screens/AboutScreen.kt))
+- point "Rate on Google Play" in the menu at your own listing, or remove it (`PLAY_LISTING_URL` in
+  [`Feedback.kt`](app/src/main/java/com/radiopit/ui/screens/Feedback.kt))
