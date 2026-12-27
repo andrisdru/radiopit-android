@@ -184,6 +184,29 @@ data class RadioBrowserStation(
     @SerializedName("ai_source") val aiSource: String? = null
 )
 
+// --- Feedback (backend/src/routes/feedback.js) ---
+
+/** Whether to ask this account what it thinks of RadioPit, and in what words. */
+data class FeedbackPrompt(
+    @SerializedName("show") val show: Boolean = false,
+    @SerializedName("title") val title: String = "",
+    @SerializedName("text") val text: String = ""
+)
+
+data class FeedbackAnswerRequest(
+    /** shown | never */
+    @SerializedName("answer") val answer: String
+)
+
+data class SendFeedbackRequest(
+    @SerializedName("text") val text: String,
+    @SerializedName("email") val email: String,
+    @SerializedName("app") val app: String,
+    @SerializedName("version") val version: String,
+    /** card | menu */
+    @SerializedName("via") val via: String
+)
+
 // --- Remote control (controller side; protocol in backend/src/lib/remote.js) ---
 
 /**

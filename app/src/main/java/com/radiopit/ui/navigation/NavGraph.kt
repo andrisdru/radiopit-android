@@ -2,8 +2,12 @@ package com.radiopit.ui.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,6 +25,9 @@ import com.radiopit.ui.screens.TasteScreen
 import com.radiopit.ui.screens.VisualizerScreen
 import com.radiopit.ui.viewmodel.RadioViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+
+private const val FEEDBACK_TICK_MS = 10_000L
 
 object Routes {
     const val AUTH = "auth"
@@ -48,6 +55,18 @@ object Routes {
 @Composable
 fun NavGraph(navController: NavHostController, viewModel: RadioViewModel) {
     val isAuthenticated by viewModel.isAuthenticated.collectAsState()
+
+    // Radio playing while the app is on screen, whichever screen that is; background listening does
+    // not count. The home screen does the asking (FeedbackPrompter).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                delay(FEEDBACK_TICK_MS)
+                if (viewModel.shownIsPlaying.value) viewModel.feedback.listened(FEEDBACK_TICK_MS)
+            }
+        }
+    }
 
     NavHost(
         navController = navController,

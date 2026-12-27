@@ -32,6 +32,8 @@ import com.radiopit.data.util.PlaylistResolver
 import com.radiopit.data.util.isLossless
 import com.radiopit.data.util.StreamProxy
 import com.radiopit.data.api.WebSocketManager
+import com.radiopit.data.feedback.FeedbackBackend
+import com.radiopit.data.feedback.FeedbackPrompter
 import com.radiopit.data.model.*
 import com.radiopit.data.preferences.UserPreferences
 import com.radiopit.data.remote.LocalPlayback
@@ -393,6 +395,18 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val taste = TasteBuilder(viewModelScope, tasteBackend)
+
+    // --- Feedback --- (when to ask is in data/feedback, whom to ask is the server's decision)
+
+    val feedback = FeedbackPrompter(viewModelScope, object : FeedbackBackend {
+        override suspend fun prompt() = repository.getFeedbackPrompt()
+        override suspend fun answer(answer: String) = repository.answerFeedbackPrompt(answer)
+        override suspend fun send(text: String, email: String, via: String) = repository.sendFeedback(text, email, via)
+    })
+
+    fun sendFeedback(text: String, email: String) = feedback.send(text, email) {
+        _snackbarMessage.tryEmit("Thank you! I read every message.")
+    }
 
     // --- Sleep timer ---
     private var sleepTimerJob: Job? = null
@@ -1462,6 +1476,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         webSocketManager = null
         welcomeGate.cancel()
         taste.dismiss()
+        feedback.reset()
         remote.onLoggedOut()
         restoreLocalVolume(force = true)
         errorSnackbarShown = false

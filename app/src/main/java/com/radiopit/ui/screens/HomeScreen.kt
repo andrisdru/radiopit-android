@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import android.view.ContextThemeWrapper
 import androidx.compose.ui.viewinterop.AndroidView
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.radiopit.R
 import com.radiopit.ui.cast.rememberCastState
+import com.radiopit.data.feedback.FeedbackPrompter
 import com.radiopit.data.model.Playlist
 import com.radiopit.data.model.RadioBrowserStation
 import com.radiopit.data.model.Station
@@ -142,6 +144,18 @@ fun HomeScreen(
     var showSleepDialog by remember { mutableStateOf(false) }
     var showKeyDialog by remember { mutableStateOf(false) }
     var showLogoutConfirm by remember { mutableStateOf(false) }
+
+    // Ask what they think of RadioPit, once nothing else wants attention on this screen.
+    val feedback by viewModel.feedback.state.collectAsState()
+    val canShowFeedback = rememberCanAskForFeedback()
+    val feedbackCard = feedback.card.takeIf { canShowFeedback }
+    // Losing the window's focus covers what this screen does not know of: a station's own menu, the
+    // "Playing on" sheet, the Cast dialog.
+    val canAsk = canShowFeedback && LocalWindowInfo.current.isWindowFocused && !showSearch && !showMenu &&
+        !showImportDialog && !showSleepDialog && !showKeyDialog && !showLogoutConfirm && !showKeyReminder &&
+        deletePlaylistTarget == null && deleteStationTarget == null && infoStationTarget == null &&
+        playlistMenuTarget == null && sharePlaylistTarget == null
+    LaunchedEffect(feedback.due, canAsk) { if (feedback.due && canAsk) viewModel.feedback.ask() }
 
     // Auto-open import dialog when a share link is opened
     LaunchedEffect(pendingImportToken) {
@@ -284,6 +298,23 @@ fun HomeScreen(
                                 text = { Text("About / FAQ") },
                                 leadingIcon = { Icon(Icons.Default.Info, null) },
                                 onClick = { showMenu = false; onAbout() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Send feedback") },
+                                leadingIcon = { Icon(Icons.Default.Feedback, null) },
+                                onClick = {
+                                    showMenu = false
+                                    viewModel.feedback.openForm(FeedbackPrompter.VIA_MENU)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Rate on Google Play") },
+                                leadingIcon = { Icon(Icons.Default.StarRate, null) },
+                                onClick = {
+                                    showMenu = false
+                                    // Opens the Play app, or the browser without it; with neither, nothing.
+                                    runCatching { uriHandler.openUri(PLAY_LISTING_URL) }
+                                }
                             )
                             HorizontalDivider()
                             DropdownMenuItem(
@@ -455,7 +486,19 @@ fun HomeScreen(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
+        // Nothing at all when there is nothing to show: Scaffold keeps the + button and the list clear of
+        // the system's navigation bar only without a bottom bar, and an empty Column counts as one.
+        bottomBar = { if (feedbackCard != null || currentStation != null) Column {
+            feedbackCard?.let { prompt ->
+                FeedbackCard(
+                    prompt = prompt,
+                    onAnswer = { viewModel.feedback.openForm(FeedbackPrompter.VIA_CARD) },
+                    onLater = { viewModel.feedback.later() },
+                    onNever = { viewModel.feedback.never() },
+                    // The player bar below keeps clear of the system's bar; without one, this must.
+                    modifier = if (currentStation == null) Modifier.navigationBarsPadding() else Modifier
+                )
+            }
             if (currentStation != null) {
                 // Title, artwork, codec and DAC badge describe this phone's stream; with a remote
                 // player selected none of them is true, so they are left out.
@@ -483,7 +526,7 @@ fun HomeScreen(
                     onNowPlaying = onNowPlaying
                 )
             }
-        }
+        } }
     ) { padding ->
         PullToRefreshBox(
             isRefreshing = isLoading,
@@ -595,6 +638,12 @@ fun HomeScreen(
             }
         }
     }
+
+    FeedbackDialog(
+        state = feedback,
+        onSend = { text, email -> viewModel.sendFeedback(text, email) },
+        onDismiss = { viewModel.feedback.closeForm() }
+    )
 
     if (showKeyDialog) {
         KeyDialog(
