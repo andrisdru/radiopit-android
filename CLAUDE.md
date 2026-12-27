@@ -61,7 +61,7 @@ Smaller pieces, each self-explanatory from its header comment:
 
 ## Feedback card and the menu's last items (`data/feedback/`, `ui/screens/Feedback.kt`)
 
-A small card above the player bar, "what's missing, or what annoys you?", for people who have used RadioPit for a while. The server decides who is asked, how often and in what words, the same for the web player and RadioPit Desktop; a server that does not know the request means no card. The app decides the moment:
+A small card above the player bar, "what's missing, or what annoys you?", for people who have used RadioPit for a while. The server decides who is asked, how often and in what words, the same for the web player and RadioPit Desktop; a server that does not know the request means no card. Since 1.65. Tried on an emulator, with a debug build and with a minified one (not verified on a real phone). The app decides the moment:
 
 - **After 3 minutes of radio with the app on screen** (`NavGraph` counts, only while `RESUMED`), on the home screen, with nothing else open (its dialogs by name, everything else by the window having lost focus). Never in the background, on a TV, in a car or on a very short screen (`rememberCanAskForFeedback`); a card already up is hidden while the phone is on its side. The server is asked once per app start.
 - **`shown` is saved before the card appears**; if that fails the card stays away, or the next start would ask again. "Not now" sends nothing, "Don't ask again" sends `never`.
@@ -69,6 +69,8 @@ A small card above the player bar, "what's missing, or what annoys you?", for pe
 - **`bottomBar` on the home screen emits nothing when there is neither card nor player.** An empty `Column` counts as a bar of height 0, and `Scaffold` then puts the + button under the system's navigation bar.
 - **The card ignores taps for its first 600 ms**: it appears where the + button was, and one of its buttons is "Don't ask again".
 - **"Rate on Google Play" is a plain link to the listing, apart from the feedback on purpose.** Google allows no question of ours before or around its in-app review card, and none that steers only happy people to the store, so do not join the two.
+- **Copied from the server by hand:** the lengths of the two fields (`MAX_TEXT` 2000 and `MAX_EMAIL` 254 in `Feedback.kt`, the same names in `backend/src/lib/feedback.js`); no test compares them. The server's `error` text for a 400 or 429 is shown to the person as it is.
+- **RadioPit's privacy page lists what a message carries**: the text, the optional email address, the app and its version. A change to `SendFeedbackRequest` changes that page too.
 - `FeedbackPrompter.kt` imports no Android classes, which is what lets it be tested; `RadioViewModel` supplies `FeedbackBackend`.
 
 ## Add Station search (`ui/screens/AddEditStationScreen.kt`, `data/util/DirectorySearch.kt`)
