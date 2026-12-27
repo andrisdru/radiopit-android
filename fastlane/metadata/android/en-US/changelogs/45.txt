@@ -1,0 +1,4 @@
+• New in the menu: Send feedback. Say what's missing or what annoys you — Andris, who makes RadioPit, reads every message. Your email address is optional, only for a reply.
+• Also in the menu: Rate on Google Play.
+• The About screen now links to the app's source code, which is open to everyone.
+• Fixed: the app could close when you opened a link on a device with no browser, such as some TVs.
