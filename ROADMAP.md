@@ -63,7 +63,7 @@ Delete this entry once a real phone has run it.
 
 ## Android opens on the last playlist: check it on a device — `in progress`
 
-**Status (2026-12-28):** built after 1.66, not in a released version yet. Tried on a phone
+**Status (2026-12-28):** in 1.67. Tried on a phone
 emulator with a debug build only; no automated tests cover it.
 
 Still to do, on the build from Play:
