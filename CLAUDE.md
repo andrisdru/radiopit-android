@@ -46,7 +46,7 @@ Smaller pieces, each self-explanatory from its header comment:
 
 ## Home opens on the last playlist (`RadioViewModel`, `HomeScreen.kt`)
 
-The playlist chosen last is kept in DataStore (`selected_playlist_id`, absent = All) and never sent to the server. The web player and RadioPit Desktop do the same, each with its own memory. New after 1.66. Tried on a phone emulator with a debug build: reopening, no network at start, refresh, back from Settings, picking All, a narrow screen (not verified: a real phone, a minified build, logout).
+The playlist chosen last is kept in DataStore (`selected_playlist_id`, absent = All) and never sent to the server. The web player and RadioPit Desktop do the same, each with its own memory. Since 1.67. Tried on a phone emulator with a debug build: reopening, no network at start, refresh, back from Settings, picking All, a narrow screen (not verified: a real phone, a minified build, logout).
 
 - **Chosen is not the same as shown.** `_selectedPlaylistId` is the choice and may name a playlist that is not loaded (an offline start with an older cache, or none). The public `selectedPlaylistId` and `filteredStations` go through `shownPlaylistId()`, which turns a missing one into All, so it never hides stations. Draw and filter by those, not by the private flow.
 - **Change it through `selectPlaylist()`**, which also stores it. Only the restore at start and logout set the flow directly.
