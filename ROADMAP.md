@@ -61,6 +61,20 @@ Delete this entry once a real phone has run it.
 
 **Touches:** `Feedback.kt`, `data/feedback/`, `HomeScreen.kt`, `NavGraph.kt`.
 
+## Android opens on the last playlist: check it on a device — `in progress`
+
+**Status (2026-12-28):** built after 1.66, not in a released version yet. Tried on a phone
+emulator with a debug build only; no automated tests cover it.
+
+Still to do, on the build from Play:
+- Choose a playlist far to the right, close the app and open it again, with and without
+  a network: it opens on that playlist, with its pill in view.
+- Log out and sign in again: the home screen starts on All.
+
+Delete this entry once a real phone has run it.
+
+**Touches:** `RadioViewModel.kt`, `HomeScreen.kt`, `UserPreferences.kt`.
+
 ## Android Add Station search: what the web has and Android does not — `idea`
 
 The country list, Quality filter and search as you type are in the app since 1.60,

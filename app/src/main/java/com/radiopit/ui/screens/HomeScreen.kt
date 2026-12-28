@@ -18,6 +18,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Radio
@@ -400,9 +402,20 @@ fun HomeScreen(
                         // 16 dp target right beside the name, so tapping a short name often hit the
                         // dots and opened a menu instead of switching playlist.
                         val isSelected = selectedPlaylistId == playlist.id
+                        // The app opens on the playlist shown last time, and an import selects its own.
+                        // With that pill out of sight to the right, it would look like a library that
+                        // has lost stations.
+                        val intoView = remember { BringIntoViewRequester() }
+                        LaunchedEffect(playlist.id, isSelected) {
+                            if (isSelected) {
+                                withFrameNanos { } // laid out only after the first frame
+                                intoView.bringIntoView()
+                            }
+                        }
                         PlaylistPill(
                             selected = isSelected,
                             onClick = { viewModel.selectPlaylist(playlist.id) },
+                            modifier = Modifier.bringIntoViewRequester(intoView),
                             // The button brings its own padding, so the pill's end padding shrinks to match.
                             trailingPadding = if (isSelected) 4.dp else 14.dp
                         ) {
@@ -959,11 +972,13 @@ private val SlateBrush = Brush.linearGradient(listOf(Color(0xFF334155), Color(0x
 private fun PlaylistPill(
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     trailingPadding: Dp = 14.dp,
     content: @Composable RowScope.() -> Unit
 ) {
     Surface(
         onClick = onClick,
+        modifier = modifier,
         shape = CircleShape,
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
         contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,

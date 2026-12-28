@@ -28,7 +28,7 @@ MVVM:
 - `data/repository/RadioRepository.kt` — wraps all API calls in Kotlin `Result<T>`
 - `ui/viewmodel/RadioViewModel.kt` — `StateFlow`-based state; optimistic UI updates before server confirmation
 - `service/RadioPlayerService.kt` — `MediaSessionService` (also browsable by Android Auto) for background playback via Media3/ExoPlayer
-- `data/preferences/UserPreferences.kt` — DataStore for `apiKey`, theme, visualization mode persistence
+- `data/preferences/UserPreferences.kt` — DataStore: the account key, last station and playlist, the offline library cache, visualizer mode and other per-device switches. `clear()` (logout) removes what belongs to the account, so add a new account-bound key there too.
 - `ui/screens/NowPlayingScreen.kt` — the Android half of the full-screen Now Playing; the web half is `#np-overlay` (see `web/CLAUDE.md`). Its backdrop `#1C2033` (`ShowcaseBackground`) is shared with the web overlay, the Cast receiver and `web/public/icons/icon.svg` — change all four together.
 
 - `ui/theme/Color.kt` + `Theme.kt` — a copy of the web player's **dark** theme: the palette is `--bg`, `--surface`, `--surface-2`, `--accent`, `--accent-2`, `--accent-bg`, `--accent-hover`, `--glass`, `--glass-border` in `web/public/style.css`, and `AppShapes` is `--radius` (10 dp) / `--radius-lg` (14 dp), with 20 dp for the floating player bar. Keep them in step by hand when the web look changes. The app has only the dark scheme; the web's light theme has no Android counterpart. `Glass` is the web's rgba(27,27,38,0.78) written as ARGB.
@@ -43,6 +43,16 @@ Smaller pieces, each self-explanatory from its header comment:
 - `data/api/` besides the main API: `ITunesApiClient` (artwork lookup), `RadioBrowserApiClient` (our `/json` directory mirror) and `AiSearchClient` (Ask AI, below), plus `UserAgent` (stamps every client with the app version)
 
 **The only automated tests are the genre picker's and the feedback card's** (`app/src/test`, plain JVM: `./gradlew testDebugUnitTest`); there is no `src/androidTest`. Verify everything else by building and running.
+
+## Home opens on the last playlist (`RadioViewModel`, `HomeScreen.kt`)
+
+The playlist chosen last is kept in DataStore (`selected_playlist_id`, absent = All) and never sent to the server. The web player and RadioPit Desktop do the same, each with its own memory. New after 1.66. Tried on a phone emulator with a debug build: reopening, no network at start, refresh, back from Settings, picking All, a narrow screen (not verified: a real phone, a minified build, logout).
+
+- **Chosen is not the same as shown.** `_selectedPlaylistId` is the choice and may name a playlist that is not loaded (an offline start with an older cache, or none). The public `selectedPlaylistId` and `filteredStations` go through `shownPlaylistId()`, which turns a missing one into All, so it never hides stations. Draw and filter by those, not by the private flow.
+- **Change it through `selectPlaylist()`**, which also stores it. Only the restore at start and logout set the flow directly.
+- **Only a playlist list from the server, or a delete, forgets the choice.** A failed load or the offline cache must not: they cannot tell that a playlist is gone.
+- **It is restored before `loadCache()`**, or the list would start on All and then jump.
+- The selected pill scrolls itself into view (`BringIntoViewRequester`, after one frame, since it has no layout before that): with the pill off screen, a filtered list looks like lost stations.
 
 ## First-run genre picker (`data/taste/`, `ui/screens/TasteScreen.kt`)
 

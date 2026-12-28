@@ -87,15 +87,24 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private val _stations = MutableStateFlow<List<Station>>(emptyList())
     val stations = _stations.asStateFlow()
 
-    private val _selectedPlaylistId = MutableStateFlow<String?>(null) // null = All
-    val selectedPlaylistId = _selectedPlaylistId.asStateFlow()
+    // The playlist last chosen, null = All. Remembered across starts, so it can be one that is not in
+    // [_playlists]: an offline start has an older cached library, or none.
+    private val _selectedPlaylistId = MutableStateFlow<String?>(null)
+
+    /** The one on show: the chosen playlist if it is here, else All, so a missing one hides nothing. */
+    val selectedPlaylistId: StateFlow<String?> = combine(_playlists, _selectedPlaylistId, ::shownPlaylistId)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private fun shownPlaylistId(playlists: List<Playlist>, chosen: String?): String? =
+        chosen?.takeIf { id -> playlists.any { it.id == id } }
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
 
     val filteredStations: StateFlow<List<Station>> = combine(
-        _stations, _selectedPlaylistId, _searchQuery
-    ) { stations, playlistId, query ->
+        _stations, _playlists, _selectedPlaylistId, _searchQuery
+    ) { stations, playlists, chosen, query ->
+        val playlistId = shownPlaylistId(playlists, chosen)
         stations
             .filter { s -> playlistId == null || s.playlistId == playlistId }
             .filter { s -> query.isBlank() || s.name.contains(query, ignoreCase = true) }
@@ -653,6 +662,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 _apiKey.value = storedKey
                 ApiClient.configure(serverUrl, storedKey)
                 _isAuthenticated.value = true
+                // Before any station is shown, so the list does not start on All and then jump.
+                _selectedPlaylistId.value = prefs.getSelectedPlaylistId()
                 loadCache() // show last-known stations immediately, even offline
                 loadDataSuspend()
                 if (userId.isNotEmpty()) connectWebSocket(serverUrl, userId)
@@ -701,7 +712,14 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         var stationsOk = false
         try {
             repository.getPlaylists()
-                .onSuccess { _playlists.value = it; playlistsOk = true }
+                .onSuccess { playlists ->
+                    _playlists.value = playlists
+                    playlistsOk = true
+                    // Deleted on another device meanwhile. Only the server's list can say so: a
+                    // failed load keeps the choice.
+                    val chosen = _selectedPlaylistId.value
+                    if (chosen != null && shownPlaylistId(playlists, chosen) == null) selectPlaylist(null)
+                }
                 .onFailure { if (_playlists.value.isEmpty()) _snackbarMessage.tryEmit("Failed to load playlists") }
 
             repository.getStations()
@@ -1086,8 +1104,10 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- Filter ---
 
+    /** Null is All. Remembered on this device, so the next start opens on it. */
     fun selectPlaylist(playlistId: String?) {
         _selectedPlaylistId.value = playlistId
+        viewModelScope.launch { prefs.setSelectedPlaylistId(playlistId) }
     }
 
     fun setSearchQuery(query: String) {
@@ -1278,7 +1298,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                     _stations.value = _stations.value.map {
                         if (it.playlistId == id) it.copy(playlistId = null) else it
                     }
-                    if (_selectedPlaylistId.value == id) _selectedPlaylistId.value = null
+                    if (_selectedPlaylistId.value == id) selectPlaylist(null)
                 }
                 .onFailure { _snackbarMessage.tryEmit("Failed to delete playlist: ${it.message}") }
         }
@@ -1357,7 +1377,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                             _stations.value = (_stations.value + s).sortedBy { it.order }
                         }
                     }
-                    _selectedPlaylistId.value = result.playlist.id
+                    selectPlaylist(result.playlist.id)
                     noteLibraryChange()
                     _snackbarMessage.tryEmit("Imported \"${result.playlist.name}\" with ${result.stations.size} station(s)")
                     onDone()
@@ -1486,6 +1506,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             _apiKey.value = ""
             _playlists.value = emptyList()
             _stations.value = emptyList()
+            _selectedPlaylistId.value = null // or the next account's list would be filtered by it
             _currentStation.value = null
             _saveHistory.value = true
             _history.value = emptyList()
@@ -1566,7 +1587,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 val id = event.payload?.asJsonObject?.get("id")?.asString ?: return
                 _playlists.value = _playlists.value.filter { it.id != id }
                 _stations.value = _stations.value.map { if (it.playlistId == id) it.copy(playlistId = null) else it }
-                if (_selectedPlaylistId.value == id) _selectedPlaylistId.value = null
+                if (_selectedPlaylistId.value == id) selectPlaylist(null)
             }
             // Remote control: only ever sent to a socket that said hello, i.e. never to a server
             // that does not know these types.

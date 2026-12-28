@@ -29,6 +29,9 @@ class UserPreferences(private val context: Context) {
         private val KEY_KEY_PENDING = booleanPreferencesKey("key_pending")
         private val KEY_KEY_NUDGE = booleanPreferencesKey("key_nudge")
 
+        // The playlist the home screen was last showing (absent = All), to open on it next time.
+        private val KEY_SELECTED_PLAYLIST_ID = stringPreferencesKey("selected_playlist_id")
+
         // Offline cache (Gson JSON of the station / playlist lists)
         private val KEY_CACHED_STATIONS = stringPreferencesKey("cached_stations")
         private val KEY_CACHED_PLAYLISTS = stringPreferencesKey("cached_playlists")
@@ -122,6 +125,17 @@ class UserPreferences(private val context: Context) {
         }
     }
 
+    // --- Selected playlist ---
+
+    suspend fun getSelectedPlaylistId(): String? =
+        context.dataStore.data.map { it[KEY_SELECTED_PLAYLIST_ID] }.first()
+
+    suspend fun setSelectedPlaylistId(id: String?) {
+        context.dataStore.edit {
+            if (id == null) it.remove(KEY_SELECTED_PLAYLIST_ID) else it[KEY_SELECTED_PLAYLIST_ID] = id
+        }
+    }
+
     // --- Offline cache ---
 
     suspend fun getCachedStations(): String =
@@ -209,6 +223,7 @@ class UserPreferences(private val context: Context) {
             it.remove(KEY_LAST_STATION_ID)
             it.remove(KEY_LAST_STATION_NAME)
             it.remove(KEY_LAST_STATION_URL)
+            it.remove(KEY_SELECTED_PLAYLIST_ID)
             it.remove(KEY_CACHED_STATIONS)
             it.remove(KEY_CACHED_PLAYLISTS)
             it.remove(KEY_KEY_PENDING)
