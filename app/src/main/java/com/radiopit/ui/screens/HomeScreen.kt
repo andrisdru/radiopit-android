@@ -65,6 +65,9 @@ import androidx.compose.foundation.verticalScroll
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
+/** The steps for deleting an account, on the web player's privacy page. Google Play links there too. */
+private const val DELETE_ACCOUNT_PATH = "/privacy/#delete-account"
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
@@ -326,6 +329,26 @@ fun HomeScreen(
                                     showMenu = false
                                     // An unsaved key exists only on this device — logging out strands the library.
                                     if (isKeyPending) showLogoutConfirm = true else { viewModel.logout(); onLogout() }
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Delete account", color = MaterialTheme.colorScheme.error) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.DeleteForever, null, tint = MaterialTheme.colorScheme.error)
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    val url = viewModel.webBaseUrl + DELETE_ACCOUNT_PATH
+                                    // Without a browser the address is shown instead: this must not fail silently.
+                                    // (Android TV's stub browser takes the link and shows its own message.)
+                                    runCatching { uriHandler.openUri(url) }.onFailure {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                "To delete your account, visit ${url.removePrefix("https://")}",
+                                                duration = SnackbarDuration.Long
+                                            )
+                                        }
+                                    }
                                 }
                             )
                         }

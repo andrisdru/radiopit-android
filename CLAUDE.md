@@ -196,6 +196,7 @@ old hosts and endpoints are never retired:
 - The manifest's App Links filter lists **both** `radiopit.fm` and `radiopit.drulle.lv` (`/share/`), on purpose: share links issued before the migration are still in circulation, and `autoVerify` fails for the whole filter if either host stops serving `/.well-known/assetlinks.json`. Do not "clean up" the old one.
 - The About screen links to this repo's GitHub address (`SOURCE_CODE_URL` in `AboutScreen.kt`). Renaming, moving or hiding the repo leaves shipped builds depending on GitHub's redirect, or with a dead link.
 - The menu's "Rate on Google Play" holds the listing's address (`PLAY_LISTING_URL` in `Feedback.kt`), and the feedback card calls `api/feedback` and `api/feedback/prompt`.
+- The menu's "Delete account" opens `/privacy/#delete-account` on `web_url` (`DELETE_ACCOUNT_PATH` in `HomeScreen.kt`). Google Play requires a way to delete an account from inside the app, so that page and its anchor must stay. The app deletes nothing itself: the page says how to ask for it. With no browser the address is shown in a snackbar, except on Android TV, whose stub browser accepts every web link and shows its own "no app" message (from its source, not verified on a TV).
 
 Before shipping a new host, endpoint or wire field, assume the old one must keep
 working indefinitely. The Station and Playlist JSON is read by several clients
